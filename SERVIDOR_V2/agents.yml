@@ -1,0 +1,34 @@
+departamentos:
+  - Coordinacion
+  - Analisis
+
+# Los agentes listados aquí deben coincidir con los configurados en cada instancia de OpenClaw.
+agentes:
+  - id: 1
+    nombre: Alfa
+    descripcion: Agente coordinador. Recibe tareas externas y las delega o ejecuta.
+    departamento: Coordinacion
+    openclaw_id: alfa                          # ID del agente en OpenClaw
+    hook_model: google/gemini-3.1-flash-lite   # Modelo usado en llamadas de hook
+
+  - id: 2
+    nombre: Beta
+    descripcion: Agente trabajador. Ejecuta tareas asignadas por otros agentes.
+    departamento: Analisis
+    openclaw_id: beta
+    hook_model: google/gemini-3.1-flash-lite
+
+    #plantilla:
+    #id: 1
+    #nombre: nombre
+    #descripcion: descripcion
+    #departamento: departamento
+    #openclaw_id: ID_DE_OPENCLAW_OSEA_NOMBRE
+    #hook_model: MODELO_QUE_QUIERES_USAR_EN_LAS_TAREAS_EXCEPTO_HEARTBEAT
+
+# Los contactos son direccionales: 'de' puede delegar tareas a 'a'.
+contactos:
+  - de: 1
+    a: 2
+  - de: 2
+    a: 1

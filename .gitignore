@@ -1,0 +1,43 @@
+# ───── Secretos ─────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+*.env.bak
+
+# ───── Volumen de MariaDB (datos en disco) ──────────────────
+SERVIDOR_V2/data/
+
+# ───── Python ───────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+.venv/
+*.pytest_cache/
+
+# ───── Node (por si alguien instala local) ──────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ───── Editores / IDE ──────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ───── Sistemas operativos ──────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ───── Logs y temporales ───────────────────────────────────
+*.log
+logs/
+tmp/
+*.tmp
+.claude/settings.local.json

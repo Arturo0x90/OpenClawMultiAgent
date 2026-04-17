@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AGENTE HQ — Control Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="crt-overlay"></div>
+
+  <div id="app">
+
+    <nav id="sidebar">
+      <div class="logo">
+        <canvas id="logo-canvas" width="28" height="28"></canvas>
+        <div class="logo-text">AGENTE<br><span class="logo-sub">HQ</span></div>
+      </div>
+
+      <ul class="nav-links">
+        <li>
+          <a href="#/" class="nav-link active" data-page="/">
+            <span class="nav-icon">◈</span>
+            <span class="nav-label">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="#/floor" class="nav-link" data-page="/floor">
+            <span class="nav-icon">⬛</span>
+            <span class="nav-label">Live Floor</span>
+          </a>
+        </li>
+        <li>
+          <a href="#/agents" class="nav-link" data-page="/agents">
+            <span class="nav-icon">◉</span>
+            <span class="nav-label">Agentes</span>
+          </a>
+        </li>
+        <li>
+          <a href="#/tasks" class="nav-link" data-page="/tasks">
+            <span class="nav-icon">◧</span>
+            <span class="nav-label">Tareas</span>
+          </a>
+        </li>
+        <li>
+          <a href="#/reports" class="nav-link" data-page="/reports">
+            <span class="nav-icon">◫</span>
+            <span class="nav-label">Reportes</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="api-status" id="api-status">
+          <span class="status-dot" id="status-dot"></span>
+          <span class="status-text" id="status-text">Conectando...</span>
+        </div>
+        <div class="api-url-row">
+          <span id="api-url-display">/api</span>
+          <button class="btn-change-url" onclick="changeApiUrl()" title="Cambiar URL">✎</button>
+        </div>
+        <div class="poll-indicator" id="poll-indicator">
+          <span class="poll-dot"></span> POLLING
+        </div>
+        <div class="theme-switcher" id="theme-switcher">
+          <button class="theme-btn active" data-t="dark"      title="Dark Hideout"  onclick="setTheme('dark')"      style="background:#4ade80"></button>
+          <button class="theme-btn"        data-t="synthwave" title="Synthwave"      onclick="setTheme('synthwave')" style="background:#e879f9"></button>
+          <button class="theme-btn"        data-t="terminal"  title="Terminal Ámbar" onclick="setTheme('terminal')"  style="background:#fbbf24"></button>
+          <button class="theme-btn"        data-t="light"     title="Claro"         onclick="setTheme('light')"     style="background:#059669"></button>
+        </div>
+      </div>
+    </nav>
+
+    <main id="main-content">
+      <div id="page-container">
+        <div class="loading">▌ INICIALIZANDO SISTEMA...</div>
+      </div>
+    </main>
+
+    <div id="mini-floor-bar">
+      <div class="mini-floor-left">
+        <span class="pulse-dot"></span>
+        <span class="mini-floor-title">LIVE</span>
+      </div>
+      <canvas id="mini-floor-canvas" height="72"></canvas>
+      <button class="expand-btn" onclick="window.location.hash='/floor'" title="Ver pantalla completa">
+        ⬆ FLOOR
+      </button>
+    </div>
+
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-overlay" onclick="closeModal()"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-title">INFORMACIÓN</span>
+        <button class="modal-close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="notifications"></div>
+
+  <script src="js/pixel-floor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "agente-api-v2": {
+      "command": "/opt/venv/bin/python3",
+      "args": ["/agent/mcp_server.py"],
+      "lifecycle": "keep-alive",
+      "env": {
+        "AGENT_NAME": "Sistema",
+        "API_URL": "${API_URL}"
+      }
+    }
+  }
+}

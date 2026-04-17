@@ -1,0 +1,253 @@
+{
+  // ─── Agentes ─────────────────────────────────────────────────────────────
+  agents: {
+    defaults: {
+      model: {
+        primary: "google/gemini-3.1-flash-lite",
+      },
+      /*Maximo de tokens en el contexto de los agentes: 40000.
+      mantenemos 5 mensajes anteriores, pero se puede configurar
+      por departamento si las tareas van a ser mayores.
+      */
+      contextTokens: 40000,
+      contextPruning: {
+        mode: "cache-ttl",
+        ttl: "15m",
+        keepLastAssistants: 5,
+      },
+      compaction: {
+        mode: "default",
+        keepRecentTokens: 5000,
+      },
+      /*Existen dos modos de compactacion, este compacta cuando */
+    },
+    list: [
+      {
+        /* SECCION: CREACION INICIAL DE AGENTES
+
+        Aqui podras crear tus agentes.
+        La logica para un agente es la siguiente:
+        - id: identificador unico del agente
+        - workspace: ruta donde se almacenaran los archivos del agente (UNICAMENTE CAMBIAR NOMBRE DE CARPETA DEL AGENTE. NO AGENTS)
+        - model: modelo que usara el agente
+        - heartbeat: configuracion del heartbeat, el modelo no esta probado todavia, pero para tareas especificas del agente, modificar el agents.yaml de SERVIDOR
+        */
+        id: "alfa",
+        workspace: "/agent/alfa",
+        model: {
+          primary: "google/gemini-3.1-flash-lite",
+        },
+        heartbeat: {
+          every: "30m", //1h, 1d
+          model: "google/gemini-3.1-flash-lite",
+          /*Segun docs, este model aqui no existe oficialmente, pero se ha probado y funciona/no da error*/
+          target: "telegram",
+          directPolicy: "allow",
+          session: "heartbeat-alfa", /*Creamos una sesion para sus heartbeat unicamente, no deja autoprunning*/
+          prompt: "Lee HEARTBEAT.md en tu workspace. Siguelo estrictamente. No inventes trabajo. Si no hay tareas accionables, responde exactamente: HEARTBEAT_OK.",
+        },
+      },
+      {
+        id: "beta",
+        workspace: "/agent/beta",
+        model: {
+          primary: "google/gemini-3.1-flash-lite",
+        },
+        heartbeat: {
+          every: "30m",
+          model: "google/gemini-3.1-flash-lite",
+          target: "telegram",
+          directPolicy: "allow",
+          session: "heartbeat-beta",
+          prompt: "Lee HEARTBEAT.md en tu workspace. Siguelo estrictamente. No inventes trabajo. Si no hay tareas accionables, responde exactamente: HEARTBEAT_OK.",
+        },
+      },
+    ],
+  },
+  // ─── Modelos ──────────────────────────────────────────────────────────────
+  models: {
+    providers: {
+      google: {
+        api: "google-generative-ai",
+        apiKey: "${GOOGLE_API_KEY}",
+        baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+        models: [
+          {
+            id: "gemini-3.1-flash-lite",
+            name: "Gemini 3.1 Flash Lite",
+            reasoning: false,
+            input: [
+              "text",
+              "image"
+            ],
+            cost: {
+              input: 0,
+              output: 0,
+              cacheRead: 0,
+              cacheWrite: 0,
+            },
+            contextWindow: 1000000,
+            maxTokens: 8192,
+          },
+        ],
+      },
+    },
+  },
+  // ─── Comandos ─────────────────────────────────────────────────────────────
+  commands: {
+    native: "auto",
+    nativeSkills: "auto",
+    restart: true,
+    ownerDisplay: "raw",
+  },
+  // ─── Canales ──────────────────────────────────────────────────────────────
+  channels: {
+    telegram: {
+      enabled: true,
+      defaultAccount: "alfa",
+      accounts: {
+        alfa: {
+          botToken: "${TELEGRAM_BOT_TOKEN_ALFA}",
+          dmPolicy: "allowlist",
+          allowFrom: [
+            1298797940
+          ],
+          groupPolicy: "allowlist",
+          groupAllowFrom: [
+            1298797940
+          ],
+        },
+        beta: {
+          botToken: "${TELEGRAM_BOT_TOKEN_BETA}",
+          dmPolicy: "allowlist",
+          allowFrom: [
+            1298797940
+          ],
+          groupPolicy: "allowlist",
+          groupAllowFrom: [
+            1298797940
+          ],
+        },
+      },
+    },
+  },
+  // ─── Bindings canal ↔ agente ─────────────────────────────────────────────
+  bindings: [
+    {
+      agentId: "alfa",
+      match: {
+        channel: "telegram",
+        accountId: "alfa",
+      },
+    },
+    {
+      agentId: "beta",
+      match: {
+        channel: "telegram",
+        accountId: "beta",
+      },
+    },
+  ],
+  // ─── Gateway HTTP ─────────────────────────────────────────────────────────
+  gateway: {
+    port: 8080,
+    bind: "lan", // "loopback" = solo 127.0.0.1 | "lan" = toda la red local (0.0.0.0)
+    mode: "local",
+    auth: {
+      mode: "token",
+      token: "${OPENCLAW_GATEWAY_TOKEN}",
+    },
+    http: {
+      endpoints: {
+        responses: {
+          enabled: false,
+        },
+      },
+    },
+    controlUi: {
+      enabled: false,
+    },
+  },
+  // ─── Features desactivadas para eficiencia────────────────────────────────────────────────
+  canvasHost: {
+    enabled: false,
+  },
+  browser: {
+    enabled: false,
+  },
+  // ─── Sesiones ─────────────────────────────────────────────────────────────
+  session: { //Me gustaria saber si existe un contexto para los hooks, pero como no lo encuentro, lo uso generalmente y ya
+    maintenance: {
+      maxEntries: 100,
+      pruneAfter: "40m",
+      /*La idea es que aqui definimos el tiempo que se mantiene una sesion en memoria. 
+      pero LA SESION DE HEARTBEAT como no se toca hasta 30 min despues, usamos
+      bloque RESET, no es la mejor forma de hacerlo, pero es la que hay por ahora.
+      */
+    },
+    reset: {
+      mode: "idle",
+      idleMinutes: 25,
+      /*Solamente si pasa 25 min sin actividad, se reinicia la sesion, 
+      ideal para el heartbeat
+      */
+    },
+  },
+  // ─── Cola de mensajes ─────────────────────────────────────────────────────
+  messages: {
+    queue: {
+      drop: "summarize",
+    },
+  },
+  // ─── Hooks ────────────────────────────────────────────────────────────────
+  hooks: {
+    enabled: true,
+    token: "${HOOKS_TOKEN}",
+    path: "/hooks",
+    /*
+    Endpoints disponibles:
+      POST /hooks/wake   → encola evento del sistema
+      POST /hooks/agent  → ejecuta agente aislado
+
+    Auth requerida en cada request (una de las dos):
+      Header:  Authorization: Bearer <token>
+      Header:  x-openclaw-token: <token>
+
+    */
+    defaultSessionKey: "hook:ingress",
+    /*
+    allowRequestSessionKey: true permite que el payload incluya
+    "sessionKey" para usar una sesión personalizada.
+    Restringido a prefijos en allowedSessionKeyPrefixes.
+    */
+    allowRequestSessionKey: true,
+    allowedSessionKeyPrefixes: [
+      "hook:"
+    ],
+    allowedAgentIds: [
+      "alfa",
+      "beta"
+    ],
+  }
+  /* Ejemplo POST /hooks/agent
+  {
+    "agentId": "alfa",
+    "sessionKey": "hook:mi-sesion-personalizada",   // requiere allowRequestSessionKey: true
+    "message": "Analiza esto",
+    "model": "google/gemini-3.1-flash-lite",        // override de modelo solo para esta sesión
+    "thinking": "high",                             // off | minimal | low | medium | high | xhigh
+    "timeoutSeconds": 120,
+    "deliver": true                                 // envía respuesta por Telegram
+  }
+
+  Ejemplo POST /hooks/wake
+  {
+    "text": "Nuevo evento desde panel web",
+    "mode": "now"                                   // now | next-heartbeat
+  }
+  */
+  /*TODO:
+  DEFINIR EN .MD LIMITES: https://docs.openclaw.ai/automation/standing-orders
+  MIRAR OPENPROSE: https://docs.openclaw.ai/prose
+  */
+}

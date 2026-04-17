@@ -1,0 +1,25 @@
+# Requisito: levantar SERVIDOR_V2 primero (crea la red agentes-net).
+services:
+  agentes:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agente-multi-v2
+
+    env_file:
+      - .env
+
+    networks:
+      - agentes-net
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  agentes-net:
+    external: true

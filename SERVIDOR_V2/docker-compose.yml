@@ -1,0 +1,56 @@
+# Panel web: http://<IP>:${WEB_PORT:-8080}
+# La API no expone puerto público; se accede sólo vía nginx en /api/.
+# Los contenedores de agentes se unen a la red agentes-net como external.
+
+services:
+
+  db:
+    build:
+      context: .
+      dockerfile: db/Dockerfile
+    container_name: agentes-db-v2
+    env_file: .env
+    volumes:
+      - ./data:/var/lib/mysql
+      - ./agents.yml:/init/agents.yml
+    networks:
+      - agentes-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb -u$$MARIADB_USER -p$$MARIADB_PASSWORD $$MARIADB_DATABASE -e 'SELECT 1' 2>/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  api:
+    build:
+      context: ./api
+    container_name: agentes-api-v2
+    env_file: .env
+    volumes:
+      - ./agents.yml:/api/agents.yml:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - agentes-net
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    container_name: agentes-web-v2
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - api
+    networks:
+      - agentes-net
+    restart: unless-stopped
+
+networks:
+  agentes-net:
+    driver: bridge
+    name: agentes-net
