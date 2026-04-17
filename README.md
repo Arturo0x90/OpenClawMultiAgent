@@ -1,7 +1,5 @@
 # Plantilla Multi-Agente OpenClaw
 
-> Plantilla autohospedable para orquestar agentes autónomos **no deterministas** con [OpenClaw](https://openclaw.ai), una API Flask/MariaDB y un panel web de control con estética CRT.
-
 > ⚠️ **Proyecto experimental.** No está pensado para producción. Es una plantilla para crear agentes autónomos por ahora, sera un paquete en un futuro o tendra instalador pero por ahora esta "en pañales". 
 
 ---
@@ -216,11 +214,7 @@ Documentación completa:
 |---|---|
 | [`GUIA_USO.md`](./GUIA_USO.md) | Alta de agentes paso a paso (`openclaw.json` + `agents.yml` + `Dockerfile`) y tabla de variables de entorno |
 | [`DOCS-GENERADOS/COMO_HABLAR_A_AGENTES.md`](./DOCS-GENERADOS/COMO_HABLAR_A_AGENTES.md) | Prácticas para redactar tareas y prompts efectivos |
-| [`DOCS-GENERADOS/MCP_adapter.md`](./DOCS-GENERADOS/MCP_adapter.md) | Cómo el servidor MCP traduce tools a HTTP |
-| [`DOCS-GENERADOS/guia_control_contexto.md`](./DOCS-GENERADOS/guia_control_contexto.md) | Uso del contexto compartido entre tareas |
-| [`DOCS-GENERADOS/referencia_configuracion.md`](./DOCS-GENERADOS/referencia_configuracion.md) | Referencia del `openclaw.json` |
 | [`DOCS-GENERADOS/API/documentacion_api.md`](./DOCS-GENERADOS/API/documentacion_api.md) | Referencia narrada de la API |
-| [`DOCS-GENERADOS/DOCS-V1/`](./DOCS-GENERADOS/DOCS-V1) | Documentación de la primera iteración (histórico) |
 | [`DOCS-GENERADOS/OPENCLAW_DECOMPILADO/`](./DOCS-GENERADOS/OPENCLAW_DECOMPILADO) | Declaraciones TypeScript (`.d.ts`) y schemas Zod de OpenClaw, útiles para ver el esquema exacto aceptado |
 | [`AGENTE_MCP_API_V2/skills/agente-api-v2/SKILL.md`](./AGENTE_MCP_API_V2/skills/agente-api-v2/SKILL.md) | Skill que lee el propio OpenClaw |
 
