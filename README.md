@@ -2,6 +2,9 @@
 
 > ⚠️ **Proyecto experimental.** No está pensado para producción. Es una plantilla para crear agentes autónomos por ahora, sera un paquete en un futuro o tendra instalador pero por ahora esta "en pañales". 
 
+## ¿Quieres ver un ejemplo de uso con imagenes?
+[`Explicacion en dev.to`](https://dev.to/arturo0x90/orquestacion-multiagente-con-openclaw-dockerizada-5h1b)
+
 ---
 
 ## Introducción
